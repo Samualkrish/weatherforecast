@@ -1,2 +1,84 @@
 # weatherforecast
-Real Time Weather Information using Forecast IO
+
+Real Time Weather Information using a Forecast.io-compatible API.
+
+The app is a static-looking weather page served by PHP, backed by a Python (Flask) service that geocodes an
+address with Google and fetches the forecast from a Forecast.io-compatible API (default: Pirate Weather).
+
+## Layout
+
+| Path | What it is |
+|------|-----------|
+| `php/` | Web tier. `public/index.php` serves the page, `public/assets/homework8.{js,css}` is its front end, `public/forecast.php` proxies to the Python service through `src/ForecastProxy.php`. Tests in `tests/`. |
+| `python/` | Python package `weather_api` (Flask). `GET /api/forecast` geocodes the address (`geocode.py`) and fetches the forecast (`forecast.py`). Config in `config.py`. Tests in `tests/`. |
+| `docker-compose.yml` | Runs `api` (the Python service, gunicorn, internal only) and `web` (PHP, published on port 8080). |
+| `.env.example` | Template for the environment file. |
+
+### HTTP contract
+
+`GET /api/forecast?street=S&city=C&state=ST&degree=F|C`
+
+- `200`: the upstream forecast JSON, unchanged (Forecast.io format).
+- `404`: a field is missing or empty, or geocoding failed.
+- `502`: the forecast service is unavailable.
+
+`degree=C` requests SI units; any other value requests US units.
+
+## Run with Docker
+
+1. Copy the template and fill in the keys:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   Set `GOOGLE_GEOCODE_KEY` and `FORECAST_API_KEY`. `FB_APP_ID` is optional.
+2. Start both services:
+
+   ```sh
+   docker compose up
+   ```
+
+3. Open <http://localhost:8080/>.
+
+The `.env` file is git-ignored. Keys come only from the environment.
+
+## Run the Python service locally
+
+```sh
+cd python
+pip install -e '.[dev]'
+python -m weather_api          # dev server on PORT (default 5000)
+```
+
+## Tests
+
+```sh
+cd python && pip install -e '.[dev]' && pytest
+php php/tests/ForecastProxyTest.php
+```
+
+## Environment variables
+
+| Variable | Used by | Default | Purpose |
+|----------|---------|---------|---------|
+| `GOOGLE_GEOCODE_KEY` | python | none (required) | Google Geocoding API key. |
+| `FORECAST_API_KEY` | python | none (required) | Forecast.io-compatible API key. |
+| `FORECAST_API_BASE` | python | `https://api.pirateweather.net/forecast` | Base URL of the forecast API. Change it to switch providers. |
+| `GEOCODE_API_BASE` | python | Google Geocoding endpoint | Base URL of the geocoding API. |
+| `HTTP_TIMEOUT_S` | python | `10` | Timeout in seconds for upstream HTTP calls. |
+| `PORT` | python | `5000` | Port for `python -m weather_api`. |
+| `FB_APP_ID` | php (and page) | empty | Facebook app ID read by the page. Optional. |
+| `WEATHER_API_URL` | php | `http://api:5000` | Where `forecast.php` sends requests (the Python service). |
+
+## Security
+
+**API keys were committed in earlier git history.** They were in the `ServerFile/` directory, which this
+project removes. Deleting the files does not remove them from git history, and the keys may already be public.
+
+The owner must:
+
+1. Rotate the Google Geocoding key and the Forecast.io key at the provider.
+2. Put the new values only in the git-ignored `.env` file.
+
+History was not rewritten and no force-push was made. Rewriting history would not help without rotating the keys.

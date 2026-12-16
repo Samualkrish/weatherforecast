@@ -12,21 +12,21 @@
     <!--    <link rel="stylesheet" type="text/css" href="http://openlayers.org/api/theme/default/style.css">-->
     <link href='https://fonts.googleapis.com/css?family=Open+Sans' rel='stylesheet' type='text/css'>
     <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" href="homework8.css">
+    <link rel="stylesheet" href="assets/homework8.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
     <script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
     <script src="http://openlayers.org/api/OpenLayers.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.14.0/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.6/moment.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.4.1/moment-timezone-with-data-2010-2020.min.js"></script>
-    <script src="homework8.js"></script>
+    <script src="assets/homework8.js"></script>
 </head>
 
 <body role="document">
     <script>
         window.fbAsyncInit = function () {
             FB.init({
-                appId: '532178986936566',
+                appId: '<?php echo htmlspecialchars(getenv('FB_APP_ID') ?: '532178986936566', ENT_QUOTES); ?>',
                 xfbml: true,
                 version: 'v2.5'
             });

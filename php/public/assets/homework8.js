@@ -144,11 +144,10 @@ $(document).ready(function () {
         data.state = $("#states").val().trim();
         data.degree = $("input[name=degree]:checked").val().trim();
         $.ajax({
-            url: "http://usccsci571sam-env.elasticbeanstalk.com/forecast.php",
+            url: "forecast.php",
             type: "GET",
             data: data,
             dataType: "JSON",
-            crossDomain: true,
             success: function (data, textStatus, jqXHR) {
                 $("#formData").removeClass("hidden");
                 $("#formData").addClass("show");

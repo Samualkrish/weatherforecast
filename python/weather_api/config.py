@@ -5,7 +5,7 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-DEFAULT_FORECAST_API_BASE = "https://api.pirateweather.net"
+DEFAULT_FORECAST_API_BASE = "https://api.pirateweather.net/forecast"
 DEFAULT_TIMEOUT_S = 15.0
 
 
@@ -57,6 +57,7 @@ class Settings:
         return cls(
             google_geocode_key=os.environ.get("GOOGLE_GEOCODE_KEY", ""),
             forecast_api_key=os.environ.get("FORECAST_API_KEY", ""),
-            forecast_api_base=os.environ.get("FORECAST_API_BASE") or LEGACY_FORECAST_API_BASE,
+            forecast_api_base=os.environ.get("FORECAST_API_BASE") or DEFAULT_FORECAST_API_BASE,
             geocode_api_base=os.environ.get("GEOCODE_API_BASE") or DEFAULT_GEOCODE_API_BASE,
+            timeout_s=float(os.environ.get("HTTP_TIMEOUT_S") or 10.0),
         )

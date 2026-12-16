@@ -1,1 +1,1 @@
-"""Weather API: geocoding and forecast logic."""
+"""Weather API: configuration, upstream clients (geocode, forecast) and HTTP app."""

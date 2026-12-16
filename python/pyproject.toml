@@ -9,7 +9,7 @@ description = "Geocoding and forecast API for the weather app"
 requires-python = ">=3.12"
 # requests is still imported by weather_api.forecast / weather_api.geocode
 # (owned by another task); providers.py itself uses only the stdlib.
-dependencies = ["flask>=3.0", "requests>=2.31"]
+dependencies = ["flask>=3.0", "requests>=2.31", "gunicorn>=22"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

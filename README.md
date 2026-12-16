@@ -12,6 +12,7 @@ address with Google and fetches the forecast from a Forecast.io-compatible API (
 | `php/` | Web tier. `public/index.php` serves the page, `public/assets/homework8.{js,css}` is its front end, `public/forecast.php` proxies to the Python service through `src/ForecastProxy.php`. Tests in `tests/`. |
 | `python/` | Python package `weather_api` (Flask). `GET /api/forecast` geocodes the address (`geocode.py`) and fetches the forecast (`forecast.py`). Config in `config.py`. Tests in `tests/`. |
 | `docker-compose.yml` | Runs `api` (the Python service, gunicorn, internal only) and `web` (PHP, published on port 8080). |
+| `ServerFile/` | Restored legacy standalone endpoint `forecast.php` (geocodes with Google, then fetches the forecast directly). Keys come from `GOOGLE_GEOCODE_KEY` and `FORECAST_API_KEY`, the base URL from `FORECAST_API_BASE` (default `https://api.pirateweather.net/forecast`). Not used by the page and not part of `docker-compose.yml`; the app uses `php/public/forecast.php`. |
 | `.env.example` | Template for the environment file. |
 
 ### HTTP contract
@@ -62,9 +63,9 @@ php php/tests/ForecastProxyTest.php
 
 | Variable | Used by | Default | Purpose |
 |----------|---------|---------|---------|
-| `GOOGLE_GEOCODE_KEY` | python | none (required) | Google Geocoding API key. |
-| `FORECAST_API_KEY` | python | none (required) | Forecast.io-compatible API key. |
-| `FORECAST_API_BASE` | python | `https://api.pirateweather.net/forecast` | Base URL of the forecast API. Change it to switch providers. |
+| `GOOGLE_GEOCODE_KEY` | python (also `ServerFile/forecast.php`) | none (required) | Google Geocoding API key. |
+| `FORECAST_API_KEY` | python (also `ServerFile/forecast.php`) | none (required) | Forecast.io-compatible API key. |
+| `FORECAST_API_BASE` | python (also `ServerFile/forecast.php`) | `https://api.pirateweather.net/forecast` | Base URL of the forecast API. Change it to switch providers. |
 | `GEOCODE_API_BASE` | python | Google Geocoding endpoint | Base URL of the geocoding API. |
 | `HTTP_TIMEOUT_S` | python | `10` | Timeout in seconds for upstream HTTP calls. |
 | `PORT` | python | `5000` | Port for `python -m weather_api`. |
@@ -73,8 +74,10 @@ php php/tests/ForecastProxyTest.php
 
 ## Security
 
-**API keys were committed in earlier git history.** They were in the `ServerFile/` directory, which this
-project removes. Deleting the files does not remove them from git history, and the keys may already be public.
+**API keys were committed in earlier git history.** The keys were hard-coded in the original `ServerFile/` files.
+The restored `ServerFile/forecast.php` reads them from the environment instead and holds no secrets. Deleting the
+old files does not remove the keys from git history, and the keys may already be public. Serving `ServerFile/`
+publicly exposes an open CORS proxy that spends your API quota.
 
 The owner must:
 

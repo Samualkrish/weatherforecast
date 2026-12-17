@@ -10,8 +10,9 @@ address with Google and fetches the forecast from a Forecast.io-compatible API (
 | Path | What it is |
 |------|-----------|
 | `php/` | Web tier. `public/index.php` serves the page, `public/assets/homework8.{js,css}` is its front end, `public/forecast.php` proxies to the Python service through `src/ForecastProxy.php`. Tests in `tests/`. |
-| `python/` | Python package `weather_api` (Flask). `GET /api/forecast` geocodes the address (`geocode.py`) and fetches the forecast (`forecast.py`). Config in `config.py`. Tests in `tests/`. |
-| `docker-compose.yml` | Runs `api` (the Python service, gunicorn, internal only) and `web` (PHP, published on port 8080). |
+| `rust/` | Rust `weather-api` service (axum, tokio, reqwest). Implements the same `GET /api/forecast` contract. Deployed as the compose `api` service. Tests run with `cargo test`. |
+| `python/` | Reference implementation: Python package `weather_api` (Flask). `GET /api/forecast` geocodes the address (`geocode.py`) and fetches the forecast (`forecast.py`). Config in `config.py`. Tests in `tests/`. Kept in the tree but no longer deployed. |
+| `docker-compose.yml` | Runs `api` (the Rust service built from `./rust`, internal only) and `web` (PHP, published on port 8080). |
 | `ServerFile/` | Restored legacy standalone endpoint `forecast.php` (geocodes with Google, then fetches the forecast directly). Keys come from `GOOGLE_GEOCODE_KEY` and `FORECAST_API_KEY`, the base URL from `FORECAST_API_BASE` (default `https://api.pirateweather.net/forecast`). Not used by the page and not part of `docker-compose.yml`; the app uses `php/public/forecast.php`. |
 | `.env.example` | Template for the environment file. |
 
@@ -34,6 +35,7 @@ address with Google and fetches the forecast from a Forecast.io-compatible API (
    ```
 
    Set `GOOGLE_GEOCODE_KEY` and `FORECAST_API_KEY`. `FB_APP_ID` is optional.
+   The `api` image is built from `./rust` (the Rust service); `python/` is no longer deployed.
 2. Start both services:
 
    ```sh
@@ -43,6 +45,16 @@ address with Google and fetches the forecast from a Forecast.io-compatible API (
 3. Open <http://localhost:8080/>.
 
 The `.env` file is git-ignored. Keys come only from the environment.
+
+## Run the Rust service locally
+
+```sh
+cd rust
+cargo run                      # listens on 0.0.0.0:5000
+```
+
+It reads the same environment variables as `.env.example` (`GOOGLE_GEOCODE_KEY`, `FORECAST_API_KEY`,
+`FORECAST_API_BASE`, `GEOCODE_API_BASE`, `HTTP_TIMEOUT_S`).
 
 ## Run the Python service locally
 
@@ -55,6 +67,7 @@ python -m weather_api          # dev server on PORT (default 5000)
 ## Tests
 
 ```sh
+cd rust && cargo test
 cd python && pip install -e '.[dev]' && pytest
 php php/tests/ForecastProxyTest.php
 ```
@@ -67,10 +80,10 @@ php php/tests/ForecastProxyTest.php
 | `FORECAST_API_KEY` | python (also `ServerFile/forecast.php`) | none (required) | Forecast.io-compatible API key. |
 | `FORECAST_API_BASE` | python (also `ServerFile/forecast.php`) | `https://api.pirateweather.net/forecast` | Base URL of the forecast API. Change it to switch providers. |
 | `GEOCODE_API_BASE` | python | Google Geocoding endpoint | Base URL of the geocoding API. |
-| `HTTP_TIMEOUT_S` | python | `10` | Timeout in seconds for upstream HTTP calls. |
+| `HTTP_TIMEOUT_S` | python, rust | `10` | Timeout in seconds for upstream HTTP calls. Rust: an invalid or non-positive value falls back to `10` with a warning on stderr (Python exits instead). |
 | `PORT` | python | `5000` | Port for `python -m weather_api`. |
 | `FB_APP_ID` | php (and page) | empty | Facebook app ID read by the page. Optional. |
-| `WEATHER_API_URL` | php | `http://api:5000` | Where `forecast.php` sends requests (the Python service). |
+| `WEATHER_API_URL` | php | `http://api:5000` | Where `forecast.php` sends requests (the `api` service: Rust in compose). |
 
 ## Security
 
